@@ -136,29 +136,31 @@ export function Navbar() {
             aria-label="Indane Trivikrama Gas Agency Home"
           >
             <Image
-              src="/images/trivikrama-logo.png"
-              alt="Trivikrama Gas Agency Logo"
-              width={44}
+              src="/images/indane-banner-logo.png"
+              alt="IndianOil Indane - Safe, Reliable, Convenient"
+              width={132}
               height={44}
-              className="h-11 w-11 rounded-md object-contain"
+              className="h-10 w-auto rounded-xs object-contain"
               priority
             />
-            <div className="flex flex-col leading-tight">
-              <span className="text-base font-extrabold tracking-tight text-[var(--iocl-navy)] sm:text-lg">
-                Trivikrama Gas Agency
-              </span>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--iocl-orange)]">
-                Indane • IndianOil Dealer
-              </span>
+            <div className="hidden sm:flex items-center gap-2.5 border-l border-slate-200 pl-3">
+              <Image
+                src="/images/trivikrama-logo.png"
+                alt="Trivikrama Gas Agency Logo"
+                width={38}
+                height={38}
+                className="h-9 w-9 rounded-md object-contain"
+                priority
+              />
+              <div className="flex flex-col leading-tight">
+                <span className="text-base font-extrabold tracking-tight text-[var(--iocl-navy)]">
+                  Trivikrama Gas Agency
+                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--iocl-orange)]">
+                  Kattedan • Hyderabad
+                </span>
+              </div>
             </div>
-            <Image
-              src="/images/indane-logo.png"
-              alt="Indane Gas"
-              width={36}
-              height={36}
-              className="hidden sm:block h-9 w-auto object-contain border-l border-slate-200 pl-3"
-              priority
-            />
           </Link>
 
           <nav className="site-nav flex items-center gap-3" aria-label="Primary">

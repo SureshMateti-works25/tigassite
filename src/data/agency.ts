@@ -37,7 +37,7 @@ export interface CylinderProduct {
   id: string;
   name: string;
   weight: string;
-  category: "Commercial" | "High-Efficiency" | "Industrial" | "Bulk";
+  category: "Commercial" | "High-Efficiency" | "Industrial" | "Bulk" | "Portable" | "Domestic";
   badge?: string;
   image: string;
   summary: string;
@@ -47,94 +47,235 @@ export interface CylinderProduct {
 
 export const CYLINDER_PRODUCTS: CylinderProduct[] = [
   {
-    id: "indane-19kg",
-    name: "Indane 19 kg Commercial",
-    weight: "19 kg",
+    id: "indane-nondomestic",
+    name: "Indane NonDomestic Cylinder",
+    weight: "19 kg / 47.5 kg",
     category: "Commercial",
     badge: "Most Popular",
-    image: "/images/commercial-cylinder.jpg",
+    image: "/images/shop/item-5.jpg",
     summary:
-      "Standard commercial LPG cylinder engineered for continuous daily kitchen and hospitality operations with reliable pressure.",
+      "Used for Commercial and Industrial applications in Hotels and Industries. Available in 19 kg and 47.5 kg with an option of Vapour Off-Take (VOT) valve or Liquid Off-Take (LOT) valve.",
     idealFor: [
       "Hotels & Restaurants",
-      "Bakeries & Sweet Shops",
-      "Cloud Kitchens & Canteens",
-      "Catering Units",
+      "Bakeries & Cloud Kitchens",
+      "Industrial Manifold Banks",
     ],
     specs: [
-      { label: "Net LPG Weight", value: "19.0 kg" },
-      { label: "Valve Type", value: "Standard Pin / SC Commercial" },
+      { label: "Capacities", value: "19 kg & 47.5 kg" },
+      { label: "Valve Options", value: "Vapour Off-Take (VOT) / Liquid Off-Take (LOT)" },
       { label: "Billing", value: "GST Tax Invoice (Input Credit)" },
       { label: "Dispatch SLA", value: "Same-day in Kattedan & South Hyd" },
     ],
   },
   {
-    id: "indane-xtratej-19kg",
-    name: "Indane XtraTej 19 kg",
-    weight: "19 kg",
+    id: "indane-xtratej",
+    name: "Indane XTRA TEJ",
+    weight: "19 kg / 47.5 kg",
     category: "High-Efficiency",
     badge: "Up to 5–7% Fuel Savings",
-    image: "/images/indane-products.png",
+    image: "/images/shop/item-6.jpg",
     summary:
-      "Nano-additive fortified commercial LPG from IndianOil that delivers a hotter blue flame, faster cooking times, and lower gas consumption.",
+      "Differentiated LPG with nano-additive for better thermal efficiency and higher flame temperature (~65°C hotter), engineered for commercial and industrial applications.",
     idealFor: [
       "High-volume Commercial Kitchens",
-      "Banquet Halls & QSR Chains",
+      "Tandoors, QSR Chains & Banquets",
       "Industrial Food Processing",
-      "Tandoors & Heavy Burners",
     ],
     specs: [
-      { label: "Net LPG Weight", value: "19.0 kg" },
-      { label: "Flame Advantage", value: "Higher thermal efficiency" },
-      { label: "Compatibility", value: "Fits standard 19 kg commercial setups" },
-      { label: "Certification", value: "IOCL Patented Formulation" },
+      { label: "Capacities", value: "19 kg, 47.5 kg & 425 kg" },
+      { label: "Flame Advantage", value: "Faster cooking & ~5% fuel savings" },
+      { label: "Compatibility", value: "Fits standard commercial setups" },
+      { label: "Certification", value: "IndianOil Patented Nano-Additive" },
     ],
   },
   {
-    id: "indane-47-5kg",
-    name: "Indane 47.5 kg Industrial (LOT / VOT)",
-    weight: "47.5 kg",
+    id: "indane-nanocut",
+    name: "Indane NANOCUT",
+    weight: "19 kg / 47.5 kg",
     category: "Industrial",
-    badge: "Heavy Duty",
-    image: "/images/indane-cooking-gas.jpg",
+    badge: "Metal Cutting",
+    image: "/images/shop/item-9.jpg",
     summary:
-      "High-capacity industrial cylinders available in Vapour Off-Take (VOT) and Liquid Off-Take (LOT) variants for manifold banks and heavy heating.",
+      "Indane NANOCUT is an additized LPG for high-temperature industrial applications based on a proprietary additive formulation innovated at IndianOil R&D—ideal for metal cutting and brazing.",
     idealFor: [
-      "Manufacturing & Metal Cutting",
-      "Boilers, Furnaces & Kilns",
-      "Powder Coating & Glass Units",
-      "Large Resorts & Hospitals",
+      "Metal Cutting & Fabrication",
+      "Foundries & Engineering Workshops",
+      "Safer Alternative to Acetylene",
     ],
     specs: [
-      { label: "Net LPG Weight", value: "47.5 kg" },
-      { label: "Variants", value: "VOT & LOT (Manifold Ready)" },
-      { label: "Safety Standard", value: "PESO & BIS Certified" },
-      { label: "Support", value: "Manifold inspection & pressure check" },
+      { label: "Application", value: "High-temperature industrial cutting" },
+      { label: "Performance", value: "Sharper cuts & lower oxygen usage" },
+      { label: "Safety", value: "Safer handling vs oxy-acetylene" },
+      { label: "Origin", value: "IndianOil R&D Proprietary Formula" },
     ],
   },
   {
-    id: "indane-bulk-425kg",
-    name: "425 kg Jumbo / Bulk & Manifold Solutions",
-    weight: "425 kg / Bulk",
+    id: "indane-jumbo",
+    name: "Indane JUMBO (425 kg)",
+    weight: "425 kg",
     category: "Bulk",
-    badge: "Custom B2B",
-    image: "/images/indane-tanker.jpg",
+    badge: "High Capacity",
+    image: "/images/shop/item-10.jpg",
     summary:
-      "End-to-end bulk LPG supply, multi-cylinder manifold banks, and scheduled tanker replenishment for large industrial plants in Hyderabad.",
+      "Customers with higher LPG requirement can use the Indane JUMBO 425 kg cylinder instead of a full Bulk LPG installation, requiring lower investment and footprint.",
     idealFor: [
       "Large Factories & Warehouses",
-      "Pharma & Chemical Plants",
-      "Textile & Packaging Units",
-      "24/7 Continuous Operations",
+      "Boilers, Furnaces & Kilns",
+      "Large Resorts & Institutional Kitchens",
     ],
     specs: [
-      { label: "Capacity", value: "425 kg Jumbo / Custom Bank" },
-      { label: "Supply Mode", value: "Scheduled Contract / AMC" },
-      { label: "Compliance", value: "Full PESO & IOCL Engineering" },
-      { label: "Account Manager", value: "Dedicated B2B Dispatch Desk" },
+      { label: "Capacity", value: "425 kg Net LPG" },
+      { label: "Footprint", value: "Compact vs bulk bullet tank" },
+      { label: "Supply Mode", value: "Scheduled B2B Contract / AMC" },
+      { label: "Compliance", value: "Full PESO & IOCL Standards" },
+    ],
+  },
+  {
+    id: "indane-chhotu-5kg",
+    name: "Chhotu 5 kg FTL Cylinder",
+    weight: "5 kg",
+    category: "Portable",
+    badge: "No Address Proof",
+    image: "/images/shop/item-4.jpg",
+    summary:
+      "Chhotu 5 kg Free Trade LPG (FTL) caters to migrant professionals, students, food carts, and small commercial establishments who need portable LPG without local address proof.",
+    idealFor: [
+      "Food Carts & Kiosks",
+      "Students & Migrant Professionals",
+      "Backup / Portable Kitchen Use",
+    ],
+    specs: [
+      { label: "Net LPG Weight", value: "5.0 kg" },
+      { label: "Documentation", value: "Only Photo ID (No local address proof)" },
+      { label: "Portability", value: "Easy to carry & refill" },
+      { label: "Availability", value: "Ready stock at Kattedan agency" },
+    ],
+  },
+  {
+    id: "indane-composite",
+    name: "Indane Composite Cylinder (XtraLite)",
+    weight: "10 kg / 5 kg",
+    category: "Portable",
+    badge: "Rust-Free & Translucent",
+    image: "/images/shop/item-11.jpg",
+    summary:
+      "Indane composite cylinder—the latest lightweight LPG offering from IndianOil—features a rust-free fibreglass body and translucent window to check your remaining gas level.",
+    idealFor: [
+      "Modern Kitchens & Cafes",
+      "Boutique Caterers & Demo Kitchens",
+      "Easy-lift Indoor Use",
+    ],
+    specs: [
+      { label: "Capacities", value: "10 kg & 5 kg Composite" },
+      { label: "Body Type", value: "Lightweight, rust-free & explosion-safe" },
+      { label: "Visibility", value: "Translucent gas-level check" },
+      { label: "Cleanliness", value: "Zero rust stains on floors" },
+    ],
+  },
+  {
+    id: "indane-domestic",
+    name: "Indane Domestic Cylinder",
+    weight: "14.2 kg / 5 kg",
+    category: "Domestic",
+    image: "/images/shop/item-8.jpg",
+    summary:
+      "Trusted Indane household LPG cylinder consumed in kitchens across India, available in standard 14.2 kg and 5 kg capacities with tamper-evident IOCL safety seals.",
+    idealFor: [
+      "Residential Households",
+      "Staff Quarters & Guesthouses",
+      "Standard Domestic Kitchens",
+    ],
+    specs: [
+      { label: "Capacities", value: "14.2 kg & 5.0 kg" },
+      { label: "Safety", value: "Tamper-evident IOCL seal" },
+      { label: "Booking", value: "Quick WhatsApp / IndianOil ONE" },
+      { label: "Support", value: "24×7 1906 Emergency Helpline" },
+    ],
+  },
+  {
+    id: "indane-tank-truck",
+    name: "Indane Tank Truck / Bulk LPG",
+    weight: "Bulk Tanker",
+    category: "Bulk",
+    badge: "Industrial Plants",
+    image: "/images/shop/item-12.jpg",
+    summary:
+      "Direct bulk LPG tanker and cascade supply for large manufacturing plants, pharmaceutical units, and high-consumption industrial facilities in Hyderabad.",
+    idealFor: [
+      "Pharma & Chemical Plants",
+      "Textile, Glass & Packaging Units",
+      "24/7 Continuous Production Lines",
+    ],
+    specs: [
+      { label: "Supply Mode", value: "Bulk Tanker & Manifold Cascades" },
+      { label: "Account Support", value: "Dedicated B2B Dispatch Desk" },
+      { label: "Billing", value: "Commercial Contract & GST Invoice" },
+      { label: "Coverage", value: "Kattedan & Greater Hyderabad" },
     ],
   },
 ];
+
+export const CAROUSEL_SLIDES = [
+  {
+    src: "/images/indane-one-brand-banner.jpg",
+    alt: "IndianOil Indane - One Brand. Many Solutions. Full range of commercial, industrial and domestic LPG cylinders.",
+    caption: "One Brand. Many Solutions.",
+    subcaption: "Complete Indane Commercial, Industrial & Domestic LPG Range",
+  },
+  {
+    src: "/images/commercial-cylinders-banner.jpg",
+    alt: "Indane Commercial LPG Cylinders: 5 kg, 19 kg, 47 kg, 425 kg Jumbo, and Nanocut",
+    caption: "Commercial & Industrial Lineup",
+    subcaption: "5 kg Chhotu • 19 kg Commercial • 47.5 kg LOT/VOT • 425 kg Jumbo • Nanocut",
+  },
+  {
+    src: "/images/shop/item-12.jpg",
+    alt: "Indane Bulk LPG Tank Truck for industrial supply",
+    caption: "Bulk Tanker & Manifold Supply",
+    subcaption: "Uninterrupted B2B LPG delivery across Kattedan Industrial Area & Hyderabad",
+  },
+  {
+    src: "/images/indane-products.png",
+    alt: "Indane XtraTej and Commercial LPG Solutions",
+    caption: "Indane XtraTej & Nanocut",
+    subcaption: "High-efficiency nano-additive LPG for commercial kitchens & metal cutting",
+  },
+] as const;
+
+export const CUSTOMER_REVIEWS = [
+  {
+    name: "Ramesh Reddy",
+    company: "Sri Sai Packaging Industries, Kattedan",
+    rating: 5,
+    product: "47.5 kg Industrial LOT/VOT",
+    quote:
+      "We switched our factory manifold bank to Trivikrama Gas Agency two years ago. Same-day dispatch in Kattedan and clean GST invoicing every single month.",
+  },
+  {
+    name: "Mohammed Irfan",
+    company: "Deccan Spice Kitchen & Banquets, Rajendranagar",
+    rating: 5,
+    product: "Indane XtraTej 19 kg",
+    quote:
+      "Ordering refills on WhatsApp takes less than a minute. Indane XtraTej noticeably sped up our tandoor and bulk biryani cooking during weekend rush.",
+  },
+  {
+    name: "Venkatesh Goud",
+    company: "Balaji Fabrication & Engineering, Mailardevpally",
+    rating: 5,
+    product: "Indane Nanocut",
+    quote:
+      "Using Indane Nanocut gave us cleaner metal cuts and lower oxygen consumption compared to our earlier setup. Their delivery team always checks cylinder seals.",
+  },
+  {
+    name: "Anitha Sharma",
+    company: "FreshBake Commercial Bakery, Attapur",
+    rating: 5,
+    product: "19 kg Commercial Cylinder",
+    quote:
+      "Reliable morning delivery before our ovens start. Zero weight discrepancies and very responsive support whenever we need extra cylinders for festival orders.",
+  },
+] as const;
 
 export const INDUSTRIES_SERVED = [
   {
@@ -145,7 +286,7 @@ export const INDUSTRIES_SERVED = [
   {
     title: "Factories & Industrial Units",
     description:
-      "47.5 kg LOT/VOT cylinders and manifold banks for furnaces, boilers, metal cutting, and ovens.",
+      "47.5 kg LOT/VOT cylinders, Nanocut, and 425 kg Jumbo banks for furnaces, boilers, and cutting.",
   },
   {
     title: "Food Processing & Bakeries",

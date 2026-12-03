@@ -13,10 +13,12 @@ const CUSTOMER_TYPES = [
 ] as const;
 
 const CYLINDER_OPTIONS = [
-  "19 kg Indane Commercial",
-  "19 kg Indane XtraTej",
-  "47.5 kg Industrial (LOT / VOT)",
-  "425 kg Jumbo / Bulk",
+  "Indane 19 kg Commercial",
+  "Indane XTRA TEJ (19 kg / 47.5 kg)",
+  "Indane 47.5 kg Industrial (LOT / VOT)",
+  "Indane NANOCUT (Metal Cutting)",
+  "Indane JUMBO (425 kg) / Bulk",
+  "Chhotu 5 kg FTL / Composite 10 kg",
 ] as const;
 
 export function WhatsAppOrderForm({
