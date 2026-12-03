@@ -1,26 +1,219 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --iocl-navy: #0b3b6d;
+  --iocl-navy-dark: #062344;
+  --iocl-orange: #f37021;
+  --iocl-orange-dark: #d95d14;
+  --surface: #ffffff;
+  --border-subtle: #e2e8f0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-navy: var(--iocl-navy);
+  --color-navy-dark: var(--iocl-navy-dark);
+  --color-orange: var(--iocl-orange);
+  --color-orange-dark: var(--iocl-orange-dark);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Visually hidden utility (keeps element in accessibility tree) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Focus-visible accessibility */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--iocl-orange);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Responsive Site Navigation (Single <nav> tree + Popover + ResizeObserver)
+   ========================================================================== */
+.header-inner > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.site-header.is-measuring * {
+  transition: none !important;
+}
+
+.site-header .menu-button {
+  anchor-name: --menu-button;
+}
+
+@supports not selector(:popover-open) {
+  .site-menu[popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+.site-header .site-menu {
+  position: fixed;
+  inset: auto;
+  inset-block-start: 4.75rem;
+  inset-block-start: anchor(--menu-button bottom);
+  inset-inline-end: 1rem;
+  inline-size: min(85dvw, 22rem);
+  max-inline-size: calc(100dvw - 2rem);
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 6rem);
+  margin-block-start: 0.5rem;
+  overflow: auto;
+  border-radius: 0.875rem;
+  border: 1px solid var(--border-subtle);
+  background: #ffffff;
+  padding: 0.75rem;
+  box-shadow: 0 20px 40px -12px rgb(11 59 109 / 0.22);
+}
+
+.site-header .site-menu:is(:popover-open, .\:popover-open) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.site-header .site-menu::backdrop {
+  background: rgb(6 35 68 / 0.28);
+  backdrop-filter: blur(2px);
+}
+
+.site-header .nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #1e293b;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.site-header .nav-link:hover {
+  background-color: #f1f5f9;
+  color: var(--iocl-navy);
+}
+
+.site-header .nav-link[aria-current="page"] {
+  background-color: rgb(11 59 109 / 0.08);
+  color: var(--iocl-navy);
+  font-weight: 700;
+}
+
+.site-header .nav-link[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  inset-block-end: 0.25rem;
+  block-size: 2.5px;
+  border-radius: 9999px;
+  background-color: var(--iocl-orange);
+}
+
+.site-header.is-wide .menu-button {
+  display: none;
+}
+
+.site-header.is-wide .site-menu {
+  position: static;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.25rem;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.site-header.is-wide .site-menu::backdrop {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .site-header .nav-link[aria-current="page"] {
+    outline: 2px solid Highlight;
+  }
+  .site-header .nav-link[aria-current="page"]::after {
+    background-color: Highlight;
+  }
+}
+
+/* ==========================================================================
+   Accessible Form Controls & Post-Interaction Validation
+   ========================================================================== */
+.form-control {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-height: 48px;
+  width: 100%;
+  border-radius: 0.625rem;
+  border: 1.5px solid #94a3b8;
+  background-color: #ffffff;
+  padding: 0.6875rem 0.875rem;
+  color: #0f172a;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+@media (pointer: coarse) {
+  .form-control {
+    min-height: 52px;
+  }
+}
+
+.form-control:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #dc2626;
+  background-color: #fef2f2;
+}
+
+.form-control:is(:user-valid, .user-valid-fallback) {
+  border-color: #15803d;
+}
+
+.field-error {
+  display: none;
+  margin-block-start: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #b91c1c;
+}
+
+.form-control:is(:user-invalid, .user-invalid-fallback) + .field-error {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
 }
