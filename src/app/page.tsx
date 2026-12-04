@@ -22,6 +22,7 @@ import {
   INDUSTRIES_SERVED,
 } from "@/data/agency";
 import { BrandCarousel } from "@/components/BrandCarousel";
+import { LpgSegmentsSection } from "@/components/LpgSegmentsSection";
 
 export default function HomePage() {
   return (
@@ -113,6 +114,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* LPG for Domestic, Commercial & Industrial Section */}
+      <LpgSegmentsSection />
 
       {/* Expanded Product Range Section */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-18">

@@ -277,6 +277,155 @@ export const CUSTOMER_REVIEWS = [
   },
 ] as const;
 
+export interface LpgSegment {
+  id: "domestic" | "commercial" | "industrial";
+  tabLabel: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  image: string;
+  cylinders: string[];
+  applications: string[];
+  benefits: { title: string; detail: string }[];
+  ctaLabel: string;
+  ctaHref: string;
+}
+
+export const LPG_SEGMENTS: LpgSegment[] = [
+  {
+    id: "domestic",
+    tabLabel: "LPG for Domestic",
+    eyebrow: "Home & Portable Kitchens",
+    title: "LPG for Domestic Households & Portable Needs",
+    subtitle:
+      "Clean, reliable cooking energy for homes, staff quarters, students, and small households across Kattedan and South Hyderabad—backed by IndianOil's tamper-evident safety seal.",
+    image: "/images/shop/item-11.jpg",
+    cylinders: [
+      "14.2 kg Indane Standard Domestic",
+      "10 kg & 5 kg XtraLite Composite (Translucent & Rust-Free)",
+      "5 kg Chhotu FTL (Only Photo ID, No Local Address Proof)",
+    ],
+    applications: [
+      "Family Kitchens & Apartments",
+      "Company Staff Quarters & Guesthouses",
+      "Students & Migrant Professionals (Chhotu 5 kg FTL)",
+      "Outdoor Picnics & Backup Kitchens",
+    ],
+    benefits: [
+      {
+        title: "Tamper-Evident IOCL Seal",
+        detail:
+          "Every cylinder is delivered with an intact safety seal and verified net weight.",
+      },
+      {
+        title: "XtraLite Composite Advantage",
+        detail:
+          "Lightweight, rust-free fibreglass body with a translucent window to see remaining gas.",
+      },
+      {
+        title: "Zero-Hassle 5 kg Chhotu FTL",
+        detail:
+          "Available over the counter with just a valid Photo ID—ideal for newcomers and hostels.",
+      },
+      {
+        title: "24×7 Emergency Support",
+        detail:
+          "Protected by IndianOil's nationwide 1906 LPG leak helpline and safety inspections.",
+      },
+    ],
+    ctaLabel: "Book Domestic / Chhotu Refill",
+    ctaHref: "/whatsapp-order?cylinder=Chhotu",
+  },
+  {
+    id: "commercial",
+    tabLabel: "LPG for Commercial",
+    eyebrow: "Hospitality & Food Service",
+    title: "LPG for Commercial Kitchens, Hotels & Caterers",
+    subtitle:
+      "High-uptime 19 kg Commercial and nano-additive Indane XtraTej cylinders engineered for continuous flame stability, faster cooking, and full GST Input Tax Credit.",
+    image: "/images/shop/item-6.jpg",
+    cylinders: [
+      "19 kg Indane NonDomestic Commercial",
+      "19 kg Indane XtraTej (Up to 5–7% Fuel Savings)",
+      "47.5 kg High-Volume Kitchen Bank",
+    ],
+    applications: [
+      "Hotels, Restaurants & Fine Dining",
+      "Cloud Kitchens, QSR Chains & Cafes",
+      "Bakeries, Sweet Shops & Mithai Units",
+      "Banquet Halls, Hostels & Hospital Canteens",
+    ],
+    benefits: [
+      {
+        title: "65°C Hotter Flame with XtraTej",
+        detail:
+          "Nano-additive formulation cuts cooking time by ~14% and saves 5–7% on monthly LPG bills.",
+      },
+      {
+        title: "Morning & Evening Priority Slots",
+        detail:
+          "Scheduled same-day dispatch in Kattedan, Rajendranagar, Attapur, and Shamshabad.",
+      },
+      {
+        title: "100% GST Tax Invoices",
+        detail:
+          "Compliant B2B GST billing so your hospitality business claims full Input Tax Credit.",
+      },
+      {
+        title: "Commercial Hardware Guidance",
+        detail:
+          "Support for ISI-marked high-pressure regulators, Suraksha hoses, and multi-burner manifolds.",
+      },
+    ],
+    ctaLabel: "Order 19 kg / XtraTej on WhatsApp",
+    ctaHref: "/whatsapp-order?cylinder=XTRA%20TEJ",
+  },
+  {
+    id: "industrial",
+    tabLabel: "LPG for Industrial",
+    eyebrow: "Manufacturing & Heavy Heating",
+    title: "LPG for Industrial Plants, Furnaces & Metal Cutting",
+    subtitle:
+      "Heavy-duty 47.5 kg LOT/VOT manifold banks, Indane Nanocut, 425 kg Indane Jumbo, and bulk tanker solutions tailored for factories in Kattedan Industrial Area and Hyderabad.",
+    image: "/images/shop/item-10.jpg",
+    cylinders: [
+      "47.5 kg Indane Industrial (VOT & LOT Manifold Ready)",
+      "Indane Nanocut (High-Temp Metal Cutting & Brazing)",
+      "425 kg Indane Jumbo & Bulk Tanker Supply",
+    ],
+    applications: [
+      "Metal Cutting, Fabrication & Foundries",
+      "Boilers, Furnaces, Kilns & Heat Treatment",
+      "Powder Coating, Glass & Ceramic Units",
+      "Pharma, Textile, Packaging & Food Processing Plants",
+    ],
+    benefits: [
+      {
+        title: "Indane Nanocut vs Acetylene",
+        detail:
+          "IndianOil R&D formula delivers sharper cuts, less slag, lower oxygen use, and safer handling.",
+      },
+      {
+        title: "425 kg Jumbo Without Bullet Capex",
+        detail:
+          "High-capacity LPG supply with lower upfront investment and compact factory footprint.",
+      },
+      {
+        title: "LOT & VOT Manifold Support",
+        detail:
+          "Liquid Off-Take and Vapour Off-Take cylinders for uninterrupted 24/7 production lines.",
+      },
+      {
+        title: "PESO & IOCL Safety Compliance",
+        detail:
+          "Regular manifold leak checks, scheduled AMC replenishment, and dedicated B2B dispatch.",
+      },
+    ],
+    ctaLabel: "Request Industrial / Bulk Quote",
+    ctaHref: "/commercial-enquiry",
+  },
+];
+
 export const INDUSTRIES_SERVED = [
   {
     title: "Hotels, Restaurants & QSRs",

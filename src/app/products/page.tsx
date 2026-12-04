@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, FileText, MessageCircle } from "lucide-react";
-import { CYLINDER_PRODUCTS } from "@/data/agency";
+import { CYLINDER_PRODUCTS, LPG_SEGMENTS } from "@/data/agency";
 
 export const metadata: Metadata = {
   title: "Commercial & Industrial Cylinders",
@@ -26,6 +26,40 @@ export default function ProductsPage() {
           IndianOil seals and GST tax invoices.
         </p>
       </header>
+
+      {/* 3-Segment Overview */}
+      <section className="mt-10 grid gap-6 md:grid-cols-3" aria-label="LPG by Segment">
+        {LPG_SEGMENTS.map((seg) => (
+          <div
+            key={seg.id}
+            className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-6"
+          >
+            <div className="space-y-3">
+              <span className="inline-block rounded-full bg-[var(--iocl-navy)] px-3 py-1 text-xs font-bold text-white">
+                {seg.tabLabel}
+              </span>
+              <h2 className="text-lg font-extrabold text-[var(--iocl-navy)]">
+                {seg.eyebrow}
+              </h2>
+              <p className="text-sm text-slate-600 leading-relaxed">{seg.subtitle}</p>
+              <ul className="space-y-1.5 pt-2 text-xs text-slate-700">
+                {seg.cylinders.map((c) => (
+                  <li key={c} className="flex items-start gap-1.5">
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+                    <span>{c}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Link
+              href={seg.ctaHref}
+              className="mt-5 inline-flex min-h-10 items-center justify-center rounded-xl bg-[var(--iocl-orange)] px-4 py-2 text-xs font-bold text-white hover:bg-[var(--iocl-orange-dark)] transition-colors"
+            >
+              {seg.ctaLabel}
+            </Link>
+          </div>
+        ))}
+      </section>
 
       {/* Detailed Product Cards */}
       <div className="mt-10 space-y-8">
