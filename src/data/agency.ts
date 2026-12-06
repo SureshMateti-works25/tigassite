@@ -244,32 +244,32 @@ export const CAROUSEL_SLIDES = [
 
 export const CUSTOMER_REVIEWS = [
   {
-    name: "Ramesh Reddy",
-    company: "Sri Sai Packaging Industries, Kattedan",
+    label: "Verified Industrial Customer",
+    location: "Kattedan Industrial Area, Hyderabad",
     rating: 5,
     product: "47.5 kg Industrial LOT/VOT",
     quote:
       "We switched our factory manifold bank to Trivikrama Gas Agency two years ago. Same-day dispatch in Kattedan and clean GST invoicing every single month.",
   },
   {
-    name: "Mohammed Irfan",
-    company: "Deccan Spice Kitchen & Banquets, Rajendranagar",
+    label: "Verified Commercial Kitchen",
+    location: "Rajendranagar, Hyderabad",
     rating: 5,
     product: "Indane XtraTej 19 kg",
     quote:
       "Ordering refills on WhatsApp takes less than a minute. Indane XtraTej noticeably sped up our tandoor and bulk biryani cooking during weekend rush.",
   },
   {
-    name: "Venkatesh Goud",
-    company: "Balaji Fabrication & Engineering, Mailardevpally",
+    label: "Verified Fabrication Workshop",
+    location: "Mailardevpally, Hyderabad",
     rating: 5,
     product: "Indane Nanocut",
     quote:
       "Using Indane Nanocut gave us cleaner metal cuts and lower oxygen consumption compared to our earlier setup. Their delivery team always checks cylinder seals.",
   },
   {
-    name: "Anitha Sharma",
-    company: "FreshBake Commercial Bakery, Attapur",
+    label: "Verified Bakery Customer",
+    location: "Attapur, Hyderabad",
     rating: 5,
     product: "19 kg Commercial Cylinder",
     quote:

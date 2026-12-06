@@ -299,7 +299,7 @@ export default function HomePage() {
         <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {CUSTOMER_REVIEWS.map((review) => (
             <figure
-              key={review.name}
+              key={review.location}
               className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
             >
               <div>
@@ -317,8 +317,8 @@ export default function HomePage() {
               </div>
 
               <figcaption className="mt-5 border-t border-slate-100 pt-4">
-                <div className="text-sm font-bold text-[var(--iocl-navy)]">{review.name}</div>
-                <div className="text-xs text-slate-500">{review.company}</div>
+                <div className="text-sm font-bold text-[var(--iocl-navy)]">{review.label}</div>
+                <div className="text-xs text-slate-500">{review.location}</div>
                 <span className="mt-2 inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
                   {review.product}
                 </span>
