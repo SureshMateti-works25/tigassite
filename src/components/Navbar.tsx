@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Menu, MessageCircle, Phone } from "lucide-react";
+import { Menu, MessageCircle, Phone, UserCheck } from "lucide-react";
 import { AGENCY } from "@/data/agency";
 
 const NAV_ITEMS = [
@@ -193,11 +193,19 @@ export function Navbar() {
                   </li>
                 );
               })}
-              <li className="mt-2 pt-2 border-t border-slate-100 lg:mt-0 lg:pt-0 lg:border-0 lg:ml-2">
+              <li className="mt-2 pt-2 border-t border-slate-100 lg:mt-0 lg:pt-0 lg:border-0 lg:ml-2 flex flex-col gap-2 lg:flex-row">
+                <Link
+                  href="/portal"
+                  onClick={handleLinkClick}
+                  className="inline-flex min-h-11 w-full lg:w-auto items-center justify-center gap-2 rounded-lg bg-[var(--iocl-navy)] px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[var(--iocl-navy-dark)] transition-colors"
+                >
+                  <UserCheck className="h-4 w-4" aria-hidden="true" />
+                  <span>Customer Login</span>
+                </Link>
                 <Link
                   href="/whatsapp-order"
                   onClick={handleLinkClick}
-                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#15803d] px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#166534] transition-colors"
+                  className="inline-flex min-h-11 w-full lg:w-auto items-center justify-center gap-2 rounded-lg bg-[#15803d] px-4 py-2 text-sm font-semibold text-white shadow-xs hover:bg-[#166534] transition-colors"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   <span>Quick Refill</span>
