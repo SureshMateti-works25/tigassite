@@ -1,7 +1,15 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 
 export function WhatsAppFloatingButton() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/portal")) {
+    return null;
+  }
+
   return (
     <Link
       href="/whatsapp-order"
