@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   AlertCircle,
   ArrowRight,
+  Bell,
   Building2,
   CheckCircle2,
   CreditCard,
@@ -33,6 +34,7 @@ const API_BASE = (
 ).replace(/\/+$/, "");
 
 const TOKEN_STORAGE_KEY = "tigas_customer_portal_token";
+const LAST_SEEN_NOTIF_KEY = "tigas_cp_last_seen_notif";
 
 interface CustomerProfile {
   id: string;
@@ -168,6 +170,28 @@ interface PortalComm {
   loggedByName?: string;
 }
 
+interface LiveCylinderTracker {
+  salesOrderId: string;
+  orderNumber: string;
+  orderDate: string;
+  requestedDeliveryDate?: string;
+  orderStatus: string;
+  stageIndex: number;
+  stageLabel: string;
+  totalCylinders: number;
+  filledDelivered: number;
+  emptiesCollected: number;
+  itemsSummary: string;
+  doNumber?: string;
+  tripNumber?: string;
+  vehicleRegNo?: string;
+  driverName?: string;
+  deliveryOtp?: string;
+  invoiceNumber?: string;
+  invoiceId?: string;
+  updatedAt: string;
+}
+
 interface OverviewPayload {
   customer: CustomerProfile;
   kpis: {
@@ -181,6 +205,7 @@ interface OverviewPayload {
     totalOrdersCount: number;
   };
   activeDeliveries: ActiveDelivery[];
+  liveTrackers?: LiveCylinderTracker[];
   lastOrder: SalesOrder | null;
   catalog: CatalogItem[];
 }
@@ -260,6 +285,10 @@ export function CustomerPortalApp() {
   // Evidence Photo Lightbox state
   const [previewPhoto, setPreviewPhoto] = useState<{ title: string; url: string } | null>(null);
 
+  // Cylinder & Delivery Notifications Drawer state
+  const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
+  const [lastSeenNotifIso, setLastSeenNotifIso] = useState<string>("");
+
   // Ledger sub-tab
   const [ledgerView, setLedgerView] = useState<"financial" | "cylinders">("financial");
 
@@ -338,6 +367,8 @@ export function CustomerPortalApp() {
 
   useEffect(() => {
     setRequestedDeliveryDate((prev) => prev || istToday());
+    const savedSeen = typeof window !== "undefined" ? localStorage.getItem(LAST_SEEN_NOTIF_KEY) || "" : "";
+    if (savedSeen) setLastSeenNotifIso(savedSeen);
     const saved = typeof window !== "undefined" ? localStorage.getItem(TOKEN_STORAGE_KEY) : null;
     if (saved) {
       setToken(saved);
@@ -346,6 +377,30 @@ export function CustomerPortalApp() {
       setBooting(false);
     }
   }, [loadAllPortalData]);
+
+  // Auto-refresh live cylinder status & notifications every 30s while signed in
+  useEffect(() => {
+    if (!token) return;
+    const timer = setInterval(() => {
+      void loadAllPortalData(token);
+    }, 30000);
+    return () => clearInterval(timer);
+  }, [token, loadAllPortalData]);
+
+  const unreadNotifCount = useMemo(() => {
+    if (!communications.length) return 0;
+    if (!lastSeenNotifIso) return communications.length;
+    return communications.filter((c) => c.createdAt > lastSeenNotifIso).length;
+  }, [communications, lastSeenNotifIso]);
+
+  const openNotificationsDrawer = () => {
+    setNotifDrawerOpen(true);
+    const newest = communications[0]?.createdAt || new Date().toISOString();
+    setLastSeenNotifIso(newest);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(LAST_SEEN_NOTIF_KEY, newest);
+    }
+  };
 
   const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -766,6 +821,20 @@ export function CustomerPortalApp() {
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
+                onClick={openNotificationsDrawer}
+                aria-label="Cylinder & Delivery Notifications"
+                className="relative inline-flex h-10 w-10 sm:w-auto sm:px-3 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/10 text-xs font-semibold text-white active:scale-95 hover:bg-white/20 cursor-pointer"
+              >
+                <Bell className="h-4 w-4" />
+                <span className="hidden sm:inline">Alerts</span>
+                {unreadNotifCount > 0 && (
+                  <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--iocl-orange)] px-1 text-[10px] font-extrabold text-white ring-2 ring-[var(--iocl-navy)]">
+                    {unreadNotifCount > 9 ? "9+" : unreadNotifCount}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
                 onClick={() => token && loadAllPortalData(token)}
                 disabled={loadingData}
                 aria-label="Refresh portal data"
@@ -930,16 +999,91 @@ export function CustomerPortalApp() {
               </div>
             )}
 
-            {/* Live Deliveries + Rate Card */}
+            {/* Live 5-Step Cylinder Trackers + Rate Card */}
             <div className="grid gap-4 lg:grid-cols-12">
-              <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-                <h2 className="flex items-center gap-2 text-sm sm:text-base font-extrabold text-[var(--iocl-navy)] mb-3">
-                  <Truck className="h-4 w-4 text-[var(--iocl-orange)]" />
-                  <span>Live Deliveries ({activeDeliveries.length})</span>
-                </h2>
-                {activeDeliveries.length === 0 ? (
+              <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="flex items-center gap-2 text-sm sm:text-base font-extrabold text-[var(--iocl-navy)]">
+                    <Truck className="h-4 w-4 text-[var(--iocl-orange)]" />
+                    <span>Live Cylinder Tracking ({overview.liveTrackers?.length ?? activeDeliveries.length})</span>
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={openNotificationsDrawer}
+                    className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-[var(--iocl-navy)] hover:bg-slate-200 cursor-pointer"
+                  >
+                    <Bell className="h-3.5 w-3.5 text-[var(--iocl-orange)]" />
+                    <span>Alerts{unreadNotifCount > 0 ? ` (${unreadNotifCount})` : ""}</span>
+                  </button>
+                </div>
+                {overview.liveTrackers && overview.liveTrackers.length > 0 ? (
+                  <div className="space-y-3">
+                    {overview.liveTrackers.map((tr) => {
+                      const steps = ["Placed", "Approved", "Trip", "On Way", "Delivered"];
+                      return (
+                        <div key={tr.salesOrderId} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <span className="font-mono text-sm font-extrabold text-[var(--iocl-navy)]">{tr.orderNumber}</span>
+                              {tr.doNumber && <span className="ml-2 font-mono text-[11px] text-slate-500">{tr.doNumber}</span>}
+                              <p className="text-xs text-slate-700 mt-0.5 truncate">{tr.itemsSummary}</p>
+                            </div>
+                            <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${statusBadgeClass(tr.stageIndex === 4 ? "DELIVERED" : tr.stageIndex === 3 ? "DISPATCHED" : tr.orderStatus)}`}>
+                              {tr.stageLabel}
+                            </span>
+                          </div>
+
+                          {/* 5-Step Progress Bar */}
+                          <div className="grid grid-cols-5 gap-1 pt-1">
+                            {steps.map((lbl, idx) => {
+                              const done = idx <= tr.stageIndex;
+                              return (
+                                <div key={lbl} className="flex flex-col items-center gap-1">
+                                  <div className={`h-1.5 w-full rounded-full ${done ? (tr.stageIndex === 4 ? "bg-emerald-500" : "bg-[var(--iocl-orange)]") : "bg-slate-200"}`} />
+                                  <span className={`text-[10px] font-bold ${done ? "text-[var(--iocl-navy)]" : "text-slate-400"}`}>{lbl}</span>
+                                </div>
+                              );
+                            })}
+                          </div>
+
+                          {/* Driver / Vehicle / OTP / Empties Info */}
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+                            {tr.vehicleRegNo && <span>Truck: <strong className="font-mono text-slate-900">{tr.vehicleRegNo}</strong></span>}
+                            {tr.driverName && <span>Driver: <strong className="text-slate-900">{tr.driverName}</strong></span>}
+                            {tr.stageIndex === 4 && (
+                              <span className="text-emerald-700 font-bold">
+                                Delivered: {tr.filledDelivered}F / Empties: {tr.emptiesCollected}E
+                              </span>
+                            )}
+                          </div>
+
+                          {tr.deliveryOtp && (
+                            <div className="flex items-center justify-between rounded-lg bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-950">
+                              <span>Delivery OTP (share with driver):</span>
+                              <span className="font-mono text-base tracking-widest">{tr.deliveryOtp}</span>
+                            </div>
+                          )}
+
+                          {tr.invoiceId && (
+                            <div className="pt-0.5">
+                              <a
+                                href={`${API_BASE}/api/v1/customer-portal/invoices/${tr.invoiceId}/pdf?token=${encodeURIComponent(token)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-[var(--iocl-navy)] hover:bg-slate-50"
+                              >
+                                <Download className="h-3.5 w-3.5" />
+                                <span>Download GST Invoice ({tr.invoiceNumber})</span>
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : activeDeliveries.length === 0 ? (
                   <p className="text-xs sm:text-sm text-slate-500 py-2">
-                    No active deliveries on the road right now.
+                    No active cylinder orders right now. Place a refill order to track it live!
                   </p>
                 ) : (
                   <div className="space-y-3">
@@ -1909,6 +2053,82 @@ export function CustomerPortalApp() {
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {/* Cylinder & Delivery Notifications Bottom-Sheet Drawer */}
+      {notifDrawerOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/55 sm:p-4 backdrop-blur-xs"
+          onClick={() => setNotifDrawerOpen(false)}
+        >
+          <div
+            className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl bg-white p-5 shadow-2xl space-y-3 max-h-[85dvh] flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mx-auto mb-0.5 h-1.5 w-12 rounded-full bg-slate-200 sm:hidden" />
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Bell className="h-5 w-5 text-[var(--iocl-orange)]" />
+                <h3 className="text-base font-extrabold text-[var(--iocl-navy)]">
+                  Cylinder &amp; Delivery Notifications ({communications.length})
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setNotifDrawerOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
+                aria-label="Close notifications"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="overflow-y-auto space-y-2.5 pr-0.5">
+              {communications.length === 0 ? (
+                <p className="py-8 text-center text-sm text-slate-500">
+                  No cylinder or delivery notifications yet.
+                </p>
+              ) : (
+                communications.map((n) => {
+                  const et = String(n.eventType || "");
+                  const badge =
+                    et === "OUT_FOR_DELIVERY"
+                      ? { label: "🚚 Out for Delivery", cls: "bg-sky-50 text-sky-800 border-sky-200" }
+                      : et === "APPROACHING_NEXT_STOP"
+                        ? { label: "📍 Arriving Soon", cls: "bg-amber-50 text-amber-800 border-amber-200" }
+                        : et === "DELIVERED"
+                          ? { label: "✅ Delivered", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" }
+                          : et === "PAYMENT_RECEIPT"
+                            ? { label: "🧾 Payment", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" }
+                            : et === "PAYMENT_DUE_REMINDER"
+                              ? { label: "⏰ Due Reminder", cls: "bg-rose-50 text-rose-800 border-rose-200" }
+                              : { label: "📦 Update", cls: "bg-slate-100 text-slate-700 border-slate-200" };
+                  return (
+                    <div key={n.id} className="rounded-xl border border-slate-200 p-3.5 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`rounded-full border px-2 py-0.5 text-[10px] font-extrabold ${badge.cls}`}>
+                          {badge.label}
+                        </span>
+                        <span className="text-[10px] text-slate-500">
+                          {new Date(n.createdAt).toLocaleString("en-IN", {
+                            day: "2-digit",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </div>
+                      {n.subject && <p className="text-xs sm:text-sm font-extrabold text-[var(--iocl-navy)]">{n.subject}</p>}
+                      <p className="text-xs text-slate-700 whitespace-pre-wrap">{n.message}</p>
+                      {n.referenceNumber && (
+                        <p className="text-[11px] font-mono text-slate-500">Ref: {n.referenceNumber}</p>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
         </div>
       )}
 
