@@ -103,17 +103,20 @@ export function Navbar() {
       className="site-header sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md"
     >
       {/* Top IOCL utility bar */}
-      <div className="bg-[var(--iocl-navy-dark)] text-white text-xs py-1.5 px-4">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-          <p className="font-medium tracking-wide">
-            Authorized IndianOil (Indane) Commercial &amp; Industrial LPG Distributor • Kattedan, Hyderabad
+      <div className="bg-[var(--iocl-navy-dark)] text-white text-[11px] sm:text-xs py-1 sm:py-1.5 px-3 sm:px-4">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
+          <p className="font-medium tracking-wide truncate">
+            <span className="sm:hidden">Authorized Indane LPG • Kattedan</span>
+            <span className="hidden sm:inline">
+              Authorized IndianOil (Indane) Commercial &amp; Industrial LPG Distributor • Kattedan, Hyderabad
+            </span>
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-3 sm:gap-4">
             <a
               href={AGENCY.phoneHref}
-              className="inline-flex items-center gap-1.5 font-semibold text-amber-300 hover:text-white transition-colors"
+              className="inline-flex items-center gap-1 font-semibold text-amber-300 hover:text-white transition-colors"
             >
-              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+              <Phone className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
               <span>{AGENCY.phone}</span>
             </a>
             <span className="hidden sm:inline text-slate-300">|</span>
@@ -125,56 +128,56 @@ export function Navbar() {
       </div>
 
       {/* Main header row */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6">
         <div
           ref={innerRef}
-          className="header-inner flex h-18 items-center justify-between gap-4"
+          className="header-inner flex h-15 sm:h-18 items-center justify-between gap-2 sm:gap-4"
         >
           <Link
             href="/"
-            className="site-logo flex items-center gap-3 rounded-lg py-1"
-            aria-label="Indane Trivikrama Gas Agency Home"
+            className="site-logo flex min-w-0 items-center gap-2 sm:gap-3 rounded-lg py-1"
+            aria-label="Trivikrama Indane Gas Agency Home"
           >
             <Image
               src="/images/indane-banner-logo.png"
-              alt="IndianOil Indane - Safe, Reliable, Convenient"
+              alt="IndianOil Indane"
               width={132}
               height={44}
-              className="h-10 w-auto rounded-xs object-contain"
+              className="h-7 sm:h-10 w-auto shrink-0 rounded-xs object-contain"
               priority
             />
-            <div className="hidden sm:flex items-center gap-2.5 border-l border-slate-200 pl-3">
+            <div className="flex min-w-0 items-center gap-2 border-l border-slate-200 pl-2 sm:pl-3">
               <Image
                 src="/images/trivikrama-logo.png"
                 alt="Trivikrama Gas Agency Logo"
                 width={38}
                 height={38}
-                className="h-9 w-9 rounded-md object-contain"
+                className="hidden sm:block h-9 w-9 shrink-0 rounded-md object-contain"
                 priority
               />
-              <div className="flex flex-col leading-tight">
-                <span className="text-base font-extrabold tracking-tight text-[var(--iocl-navy)]">
-                  Trivikrama Gas Agency
+              <div className="flex min-w-0 flex-col leading-tight">
+                <span className="text-[13px] sm:text-base font-extrabold tracking-tight text-[var(--iocl-navy)] truncate">
+                  Trivikrama Indane Gas Agency
                 </span>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--iocl-orange)]">
+                <span className="hidden sm:inline text-[11px] font-semibold uppercase tracking-wider text-[var(--iocl-orange)]">
                   Kattedan • Hyderabad
                 </span>
               </div>
             </div>
           </Link>
 
-          <nav className="site-nav flex items-center gap-3" aria-label="Primary">
+          <nav className="site-nav flex shrink-0 items-center gap-2 sm:gap-3" aria-label="Primary">
             <button
-              className="menu-button inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-[var(--iocl-navy)] shadow-xs hover:bg-slate-50"
+              className="menu-button inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-[var(--iocl-navy)] shadow-xs hover:bg-slate-50 cursor-pointer"
               type="button"
               {...({
                 popovertarget: "site-menu",
                 popovertargetaction: "toggle",
               } as Record<string, string>)}
               aria-controls="site-menu"
+              aria-label="Open menu"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
-              <span>Menu</span>
             </button>
 
             <ul id="site-menu" ref={menuRef} className="site-menu">
