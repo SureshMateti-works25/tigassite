@@ -132,8 +132,24 @@ interface PortalInvoice {
   paymentStatus: string;
   hasPodPhoto?: boolean;
   podPhotoDataUrl?: string;
+  signatureDataUrl?: string;
   signedInvoiceAckPhotoDataUrl?: string;
+  recipientName?: string;
   items: Array<{ skuId: string; skuName: string; qty: number; unitPrice: number; lineAmount: number }>;
+}
+
+interface PortalDeliveryEvidence {
+  id: string;
+  date: string;
+  doNumber: string;
+  orderNumber: string;
+  invoiceId?: string;
+  invoiceNumber?: string;
+  recipientName?: string;
+  skuSummary: string;
+  podPhotoDataUrl?: string;
+  signatureDataUrl?: string;
+  signedInvoiceAckPhotoDataUrl?: string;
 }
 
 interface FinancialLedgerEntry {
@@ -187,6 +203,10 @@ interface LiveCylinderTracker {
   vehicleRegNo?: string;
   driverName?: string;
   deliveryOtp?: string;
+  recipientName?: string;
+  podPhotoDataUrl?: string;
+  signatureDataUrl?: string;
+  signedInvoiceAckPhotoDataUrl?: string;
   invoiceNumber?: string;
   invoiceId?: string;
   updatedAt: string;
@@ -257,6 +277,8 @@ export function CustomerPortalApp() {
   const [salesOrders, setSalesOrders] = useState<SalesOrder[]>([]);
   const [customerPOs, setCustomerPOs] = useState<CustomerPO[]>([]);
   const [invoices, setInvoices] = useState<PortalInvoice[]>([]);
+  const [evidences, setEvidences] = useState<PortalDeliveryEvidence[]>([]);
+  const [billsSubTab, setBillsSubTab] = useState<"invoices" | "evidences">("invoices");
   const [financialEntries, setFinancialEntries] = useState<FinancialLedgerEntry[]>([]);
   const [cylinderEntries, setCylinderEntries] = useState<CylinderLedgerEntry[]>([]);
   const [communications, setCommunications] = useState<PortalComm[]>([]);
@@ -337,7 +359,7 @@ export function CustomerPortalApp() {
         const [ov, ord, inv, led, comm] = await Promise.all([
           apiFetch<OverviewPayload>("/overview", undefined, authToken),
           apiFetch<{ salesOrders: SalesOrder[]; customerPOs: CustomerPO[] }>("/orders", undefined, authToken),
-          apiFetch<{ invoices: PortalInvoice[] }>("/invoices", undefined, authToken),
+          apiFetch<{ invoices: PortalInvoice[]; evidences?: PortalDeliveryEvidence[] }>("/invoices", undefined, authToken),
           apiFetch<{
             financialEntries: FinancialLedgerEntry[];
             cylinderEntries: CylinderLedgerEntry[];
@@ -348,6 +370,7 @@ export function CustomerPortalApp() {
         setSalesOrders(ord.salesOrders || []);
         setCustomerPOs(ord.customerPOs || []);
         setInvoices(inv.invoices || []);
+        setEvidences(inv.evidences || []);
         setFinancialEntries(led.financialEntries || []);
         setCylinderEntries(led.cylinderEntries || []);
         setCommunications(comm.communications || []);
@@ -1064,17 +1087,64 @@ export function CustomerPortalApp() {
                             </div>
                           )}
 
-                          {tr.invoiceId && (
-                            <div className="pt-0.5">
-                              <a
-                                href={`${API_BASE}/api/v1/customer-portal/invoices/${tr.invoiceId}/pdf?token=${encodeURIComponent(token)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-[var(--iocl-navy)] hover:bg-slate-50"
-                              >
-                                <Download className="h-3.5 w-3.5" />
-                                <span>Download GST Invoice ({tr.invoiceNumber})</span>
-                              </a>
+                          {(tr.invoiceId || tr.signedInvoiceAckPhotoDataUrl || tr.podPhotoDataUrl || tr.signatureDataUrl) && (
+                            <div className="flex flex-wrap gap-1.5 pt-1">
+                              {tr.invoiceId && (
+                                <a
+                                  href={`${API_BASE}/api/v1/customer-portal/invoices/${tr.invoiceId}/pdf?token=${encodeURIComponent(token)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-bold text-[var(--iocl-navy)] hover:bg-slate-50"
+                                >
+                                  <Download className="h-3.5 w-3.5" />
+                                  <span>Invoice PDF ({tr.invoiceNumber})</span>
+                                </a>
+                              )}
+                              {tr.signedInvoiceAckPhotoDataUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setPreviewPhoto({
+                                      title: `${tr.orderNumber} — Signed Delivery Acknowledgement`,
+                                      url: tr.signedInvoiceAckPhotoDataUrl || "",
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-[11px] font-bold text-emerald-800 cursor-pointer"
+                                >
+                                  <ImageIcon className="h-3.5 w-3.5" />
+                                  <span>Signed Ack</span>
+                                </button>
+                              )}
+                              {tr.podPhotoDataUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setPreviewPhoto({
+                                      title: `${tr.orderNumber} — Delivery POD Photo`,
+                                      url: tr.podPhotoDataUrl || "",
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-[11px] font-bold text-sky-800 cursor-pointer"
+                                >
+                                  <ImageIcon className="h-3.5 w-3.5" />
+                                  <span>POD Photo</span>
+                                </button>
+                              )}
+                              {tr.signatureDataUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setPreviewPhoto({
+                                      title: `${tr.orderNumber} — Recipient Signature${tr.recipientName ? ` (${tr.recipientName})` : ""}`,
+                                      url: tr.signatureDataUrl || "",
+                                    })
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-lg border border-purple-200 bg-purple-50 px-2.5 py-1.5 text-[11px] font-bold text-purple-800 cursor-pointer"
+                                >
+                                  <ImageIcon className="h-3.5 w-3.5" />
+                                  <span>Signature</span>
+                                </button>
+                              )}
                             </div>
                           )}
                         </div>
@@ -1446,15 +1516,15 @@ export function CustomerPortalApp() {
           </div>
         )}
 
-        {/* ================= TAB 3: INVOICES & PAYMENTS ================= */}
+        {/* ================= TAB 3: INVOICES, DELIVERY ACKS & EVIDENCES ================= */}
         {activeTab === "invoices" && (
           <div className="space-y-3.5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-base sm:text-lg font-extrabold text-[var(--iocl-navy)]">
-                  GST Invoices &amp; Payments
+                  Invoices &amp; Delivery Evidences
                 </h2>
-                <p className="text-xs text-slate-500">Download official PDFs, view POD photos, or submit UTR.</p>
+                <p className="text-xs text-slate-500">Download GST Tax Invoices, Signed Delivery Acknowledgements, and POD photos.</p>
               </div>
               <button
                 type="button"
@@ -1470,7 +1540,115 @@ export function CustomerPortalApp() {
               </button>
             </div>
 
-            {invoices.length === 0 ? (
+            {/* Sub-Tab Switcher: Invoices vs Delivery Acknowledgements & Evidences */}
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-200/80 p-1 sm:max-w-md">
+              <button
+                type="button"
+                onClick={() => setBillsSubTab("invoices")}
+                className={`min-h-10 rounded-lg text-xs font-extrabold cursor-pointer ${
+                  billsSubTab === "invoices" ? "bg-white text-[var(--iocl-navy)] shadow-xs" : "text-slate-600"
+                }`}
+              >
+                GST Invoices ({invoices.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillsSubTab("evidences")}
+                className={`min-h-10 rounded-lg text-xs font-extrabold cursor-pointer ${
+                  billsSubTab === "evidences" ? "bg-white text-[var(--iocl-navy)] shadow-xs" : "text-slate-600"
+                }`}
+              >
+                Delivery Acks &amp; POD ({evidences.length})
+              </button>
+            </div>
+
+            {billsSubTab === "evidences" ? (
+              evidences.length === 0 ? (
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+                  No delivery acknowledgements or POD photos uploaded yet.
+                </div>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {evidences.map((ev) => (
+                    <div key={ev.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-mono text-sm font-extrabold text-[var(--iocl-navy)]">{ev.doNumber}</p>
+                          <p className="text-[11px] text-slate-500">
+                            {ev.date} • {ev.orderNumber}
+                            {ev.invoiceNumber ? ` • ${ev.invoiceNumber}` : ""}
+                          </p>
+                        </div>
+                        {ev.recipientName && (
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                            Rec: {ev.recipientName}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-700">{ev.skuSummary}</p>
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {ev.signedInvoiceAckPhotoDataUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewPhoto({
+                                title: `${ev.doNumber} — Signed Delivery Acknowledgement`,
+                                url: ev.signedInvoiceAckPhotoDataUrl || "",
+                              })
+                            }
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-bold text-emerald-800 cursor-pointer"
+                          >
+                            <ImageIcon className="h-4 w-4" />
+                            <span>Signed Ack</span>
+                          </button>
+                        )}
+                        {ev.podPhotoDataUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewPhoto({
+                                title: `${ev.doNumber} — Delivery POD Photo`,
+                                url: ev.podPhotoDataUrl || "",
+                              })
+                            }
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-sky-200 bg-sky-50 px-3 text-xs font-bold text-sky-800 cursor-pointer"
+                          >
+                            <ImageIcon className="h-4 w-4" />
+                            <span>POD Photo</span>
+                          </button>
+                        )}
+                        {ev.signatureDataUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewPhoto({
+                                title: `${ev.doNumber} — Recipient Signature`,
+                                url: ev.signatureDataUrl || "",
+                              })
+                            }
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-purple-200 bg-purple-50 px-3 text-xs font-bold text-purple-800 cursor-pointer"
+                          >
+                            <ImageIcon className="h-4 w-4" />
+                            <span>Signature</span>
+                          </button>
+                        )}
+                        {ev.invoiceId && (
+                          <a
+                            href={`${API_BASE}/api/v1/customer-portal/invoices/${ev.invoiceId}/pdf?token=${encodeURIComponent(token)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-bold text-[var(--iocl-navy)]"
+                          >
+                            <Download className="h-4 w-4" />
+                            <span>GST PDF</span>
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )
+            ) : invoices.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
                 No invoices generated yet.
               </div>
