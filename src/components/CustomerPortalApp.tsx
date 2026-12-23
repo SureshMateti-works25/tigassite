@@ -18,6 +18,7 @@ import {
   MessageSquare,
   Minus,
   Package,
+  Phone,
   Plus,
   RefreshCw,
   Repeat,
@@ -212,6 +213,13 @@ interface LiveCylinderTracker {
   updatedAt: string;
 }
 
+interface SupportContactItem {
+  label: string;
+  roleLabel: string;
+  name: string;
+  phone: string;
+}
+
 interface OverviewPayload {
   customer: CustomerProfile;
   kpis: {
@@ -228,6 +236,12 @@ interface OverviewPayload {
   liveTrackers?: LiveCylinderTracker[];
   lastOrder: SalesOrder | null;
   catalog: CatalogItem[];
+  supportContacts?: {
+    businessQuery?: SupportContactItem;
+    orderQuery?: SupportContactItem;
+    leakageQuery?: SupportContactItem;
+    emergencyHelpline?: string;
+  };
 }
 
 type PortalTab = "overview" | "orders" | "invoices" | "ledger" | "messages";
@@ -1987,6 +2001,84 @@ export function CustomerPortalApp() {
         {/* ================= TAB 5: SUPPORT & MESSAGES ================= */}
         {activeTab === "messages" && (
           <div className="space-y-4">
+            {/* Direct Help Phone Numbers (1-Tap Call) */}
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm sm:text-base font-extrabold text-[var(--iocl-navy)]">
+                    📞 Direct Help &amp; Support Numbers
+                  </h2>
+                  <p className="text-xs text-slate-500">Tap any number below to call directly from your phone.</p>
+                </div>
+                <a
+                  href={`tel:${overview.supportContacts?.emergencyHelpline || AGENCY.emergencyHelpline}`}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-2 text-xs font-extrabold text-white shadow-xs active:scale-95 hover:bg-rose-700"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  <span>Emergency 1906</span>
+                </a>
+              </div>
+
+              <div className="grid gap-2.5 sm:grid-cols-3">
+                {[
+                  {
+                    key: "business",
+                    title: "💼 Business Queries",
+                    contact: overview.supportContacts?.businessQuery || {
+                      name: "Srinivas (Agency Owner)",
+                      roleLabel: "Agency Owner",
+                      phone: AGENCY.phone,
+                    },
+                    accent: "border-indigo-200 bg-indigo-50/60 text-indigo-900",
+                    btn: "bg-[var(--iocl-navy)] text-white",
+                  },
+                  {
+                    key: "order",
+                    title: "📦 Order Queries",
+                    contact: overview.supportContacts?.orderQuery || {
+                      name: "Agency Manager",
+                      roleLabel: "Agency Manager",
+                      phone: AGENCY.phone,
+                    },
+                    accent: "border-amber-200 bg-amber-50/70 text-amber-950",
+                    btn: "bg-[var(--iocl-orange)] text-white",
+                  },
+                  {
+                    key: "leakage",
+                    title: "🚨 Leakage / Delivery Queries",
+                    contact: overview.supportContacts?.leakageQuery || {
+                      name: "Dispatch Desk",
+                      roleLabel: "Dispatch Contact",
+                      phone: AGENCY.phone,
+                    },
+                    accent: "border-rose-200 bg-rose-50/70 text-rose-950",
+                    btn: "bg-rose-600 text-white",
+                  },
+                ].map((item) => {
+                  const cleanTel = item.contact.phone.replace(/[^0-9+]/g, "");
+                  return (
+                    <div
+                      key={item.key}
+                      className={`rounded-xl border p-3 flex flex-col justify-between gap-2.5 ${item.accent}`}
+                    >
+                      <div>
+                        <p className="text-xs font-extrabold">{item.title}</p>
+                        <p className="text-sm font-bold text-slate-900 mt-0.5">{item.contact.name}</p>
+                        <p className="text-[11px] text-slate-600">{item.contact.roleLabel}</p>
+                      </div>
+                      <a
+                        href={`tel:${cleanTel}`}
+                        className={`inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-extrabold shadow-2xs active:scale-[0.98] ${item.btn}`}
+                      >
+                        <Phone className="h-3.5 w-3.5" />
+                        <span>{item.contact.phone}</span>
+                      </a>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-200/80 p-1 lg:hidden">
               <button
                 type="button"
