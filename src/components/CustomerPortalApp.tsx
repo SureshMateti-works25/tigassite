@@ -220,6 +220,14 @@ interface SupportContactItem {
   phone: string;
 }
 
+interface CylinderStockBySku {
+  skuId: string;
+  skuName: string;
+  filledDelivered: number;
+  emptyReturned: number;
+  netHeld: number;
+}
+
 interface OverviewPayload {
   customer: CustomerProfile;
   kpis: {
@@ -227,6 +235,8 @@ interface OverviewPayload {
     totalBilled: number;
     totalPaid: number;
     outstandingBalance: number;
+    totalFilledDelivered?: number;
+    totalEmptiesReturned?: number;
     cylindersHeld: number;
     unpaidInvoicesCount: number;
     activeOrdersCount: number;
@@ -234,6 +244,7 @@ interface OverviewPayload {
   };
   activeDeliveries: ActiveDelivery[];
   liveTrackers?: LiveCylinderTracker[];
+  cylinderStockBySku?: CylinderStockBySku[];
   lastOrder: SalesOrder | null;
   catalog: CatalogItem[];
   supportContacts?: {
@@ -558,6 +569,15 @@ export function CustomerPortalApp() {
     } finally {
       setSubmittingOrder(false);
     }
+  };
+
+  const handleQuickBookFromHome = (skuId: string, qty: number) => {
+    setOrderMode("REFILL_ORDER");
+    setOrderLines([{ skuId, qty }]);
+    setRequestedDeliveryDate(istToday());
+    setOrdersSubTab("new");
+    setActiveTab("orders");
+    showToast("success", `Pre-filled ${qty} cylinder(s). Tap Place Refill Order!`);
   };
 
   const handleRepeatLastOrder = () => {
@@ -1009,13 +1029,13 @@ export function CustomerPortalApp() {
               </button>
             </div>
 
-            {/* 1-Tap Repeat Last Order */}
-            {lastOrder && (
-              <div className="rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 p-4">
+            {/* Always-Visible 1-Tap Quick Reorder / Book Cylinders Card */}
+            <div className="rounded-2xl border border-orange-200 bg-gradient-to-r from-orange-50 to-amber-50 p-4 space-y-3">
+              {lastOrder ? (
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--iocl-orange-dark)]">
-                      1-Tap Quick Reorder
+                      🔥 1-Tap Quick Reorder
                     </p>
                     <p className="text-sm sm:text-base font-extrabold text-[var(--iocl-navy)]">
                       {lastOrder.items.map((i) => `${i.skuName} × ${i.qty}`).join(", ")}
@@ -1024,17 +1044,57 @@ export function CustomerPortalApp() {
                       Last order {lastOrder.orderNumber} • {formatINR(lastOrder.totalBeforeTax)}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleRepeatLastOrder}
-                    className="inline-flex min-h-11 w-full sm:w-auto shrink-0 items-center justify-center gap-2 rounded-xl bg-[var(--iocl-navy)] px-4 py-2.5 text-sm font-bold text-white active:scale-[0.98] hover:bg-[var(--iocl-navy-dark)] cursor-pointer"
-                  >
-                    <Repeat className="h-4 w-4" />
-                    <span>Repeat Last Order</span>
-                  </button>
+                  <div className="flex gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleRepeatLastOrder}
+                      className="inline-flex min-h-11 flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl bg-[var(--iocl-navy)] px-4 py-2.5 text-sm font-bold text-white active:scale-[0.98] hover:bg-[var(--iocl-navy-dark)] cursor-pointer"
+                    >
+                      <Repeat className="h-4 w-4" />
+                      <span>Repeat Order</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            )}
+              ) : (
+                <div className="space-y-2.5">
+                  <div>
+                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--iocl-orange-dark)]">
+                      🔥 1-Tap Book Cylinders
+                    </p>
+                    <p className="text-sm font-extrabold text-[var(--iocl-navy)]">
+                      Tap a quick pack below to book your LPG refill instantly
+                    </p>
+                  </div>
+                  {catalog.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {[2, 5, 10].map((qty) => (
+                        <button
+                          key={qty}
+                          type="button"
+                          onClick={() => handleQuickBookFromHome(catalog[0].skuId, qty)}
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--iocl-navy)] px-3.5 py-2 text-xs font-extrabold text-white active:scale-[0.98] hover:bg-[var(--iocl-navy-dark)] cursor-pointer"
+                        >
+                          <Flame className="h-3.5 w-3.5 text-amber-300" />
+                          <span>Book {qty} × {catalog[0].name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOrdersSubTab("new");
+                        setActiveTab("orders");
+                      }}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--iocl-navy)] px-4 py-2 text-sm font-bold text-white cursor-pointer"
+                    >
+                      <Plus className="h-4 w-4" />
+                      <span>Book Cylinders Now</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
 
             {/* Live 5-Step Cylinder Trackers + Rate Card */}
             <div className="grid gap-4 lg:grid-cols-12">
@@ -1236,6 +1296,50 @@ export function CustomerPortalApp() {
         {/* ================= TAB 2: ORDERS & POs ================= */}
         {activeTab === "orders" && (
           <div className="space-y-4">
+            {/* Customer Cylinder Stock Summary Strip (Full Delivered / Empties Returned / Held at Site) */}
+            <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-3.5 sm:p-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--iocl-navy)]">
+                  🛢️ Your Current Cylinder Balance
+                </span>
+                <span className="rounded-full bg-[var(--iocl-navy)] px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+                  {kpis.cylindersHeld} Held at Site
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl bg-white border border-sky-100 p-2">
+                  <span className="block text-[10px] font-bold text-slate-500">Full Delivered</span>
+                  <strong className="text-sm sm:text-base font-extrabold text-sky-700">
+                    {kpis.totalFilledDelivered ?? 0}
+                  </strong>
+                </div>
+                <div className="rounded-xl bg-white border border-sky-100 p-2">
+                  <span className="block text-[10px] font-bold text-slate-500">Empties Returned</span>
+                  <strong className="text-sm sm:text-base font-extrabold text-emerald-700">
+                    {kpis.totalEmptiesReturned ?? 0}
+                  </strong>
+                </div>
+                <div className="rounded-xl bg-white border border-sky-100 p-2">
+                  <span className="block text-[10px] font-bold text-slate-500">Empties / Held</span>
+                  <strong className="text-sm sm:text-base font-extrabold text-[var(--iocl-orange-dark)]">
+                    {kpis.cylindersHeld}
+                  </strong>
+                </div>
+              </div>
+              {overview.cylinderStockBySku && overview.cylinderStockBySku.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {overview.cylinderStockBySku.map((sk) => (
+                    <span
+                      key={sk.skuId}
+                      className="inline-flex items-center gap-1 rounded-full border border-sky-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700"
+                    >
+                      <strong className="text-[var(--iocl-navy)]">{sk.skuName}:</strong> {sk.netHeld} held ({sk.filledDelivered}F / {sk.emptyReturned}E)
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+
             {/* Mobile Sub-Tab Switcher: Place Order vs History */}
             <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-200/80 p-1 lg:hidden">
               <button
