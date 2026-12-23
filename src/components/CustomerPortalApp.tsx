@@ -97,6 +97,8 @@ interface SalesOrder {
   totalCylinders: number;
   totalBeforeTax: number;
   customerPoNumber?: string;
+  customerReportedFilledQty?: number;
+  customerReportedEmptyQty?: number;
   items: SalesOrderItem[];
 }
 
@@ -109,6 +111,8 @@ interface CustomerPO {
   totalPoValue: number;
   utilizedValue: number;
   remainingValue: number;
+  customerReportedFilledQty?: number;
+  customerReportedEmptyQty?: number;
   items: Array<{
     skuId: string;
     skuName: string;
@@ -310,13 +314,15 @@ export function CustomerPortalApp() {
   const [loadingData, setLoadingData] = useState(false);
   const [toast, setToast] = useState<{ kind: "success" | "error"; text: string } | null>(null);
 
-  // Orders sub-view on mobile: "new" vs "history"
-  const [ordersSubTab, setOrdersSubTab] = useState<"new" | "history">("new");
+  // Orders exclusive view: "history" (List First) vs "new" (Data Entry Form)
+  const [ordersSubTab, setOrdersSubTab] = useState<"new" | "history">("history");
   const [orderMode, setOrderMode] = useState<"REFILL_ORDER" | "CUSTOMER_PO">("REFILL_ORDER");
   const [orderLines, setOrderLines] = useState<Array<{ skuId: string; qty: number }>>([]);
   const [requestedDeliveryDate, setRequestedDeliveryDate] = useState("");
   const [orderPriority, setOrderPriority] = useState<"NORMAL" | "HIGH" | "URGENT">("NORMAL");
   const [customerPoNumber, setCustomerPoNumber] = useState("");
+  const [reportedFilledQty, setReportedFilledQty] = useState("");
+  const [reportedEmptyQty, setReportedEmptyQty] = useState("");
   const [orderNotes, setOrderNotes] = useState("");
   const [submittingOrder, setSubmittingOrder] = useState(false);
 
@@ -551,6 +557,8 @@ export function CustomerPortalApp() {
           requestedDeliveryDate: requestedDeliveryDate || istToday(),
           priority: orderPriority,
           customerPoNumber: customerPoNumber.trim() || undefined,
+          customerReportedFilledQty: reportedFilledQty !== "" ? Number(reportedFilledQty) : undefined,
+          customerReportedEmptyQty: reportedEmptyQty !== "" ? Number(reportedEmptyQty) : undefined,
           notes: orderNotes.trim() || undefined,
         }),
       });
@@ -561,6 +569,8 @@ export function CustomerPortalApp() {
         `${res.mode === "CUSTOMER_PO" ? "PO" : "Order"} ${refNum || ""} placed!`,
       );
       setCustomerPoNumber("");
+      setReportedFilledQty("");
+      setReportedEmptyQty("");
       setOrderNotes("");
       setOrdersSubTab("history");
       await loadAllPortalData(token);
@@ -1003,17 +1013,30 @@ export function CustomerPortalApp() {
             </div>
 
             {/* Thumb-Friendly Quick Action Buttons */}
-            <div className="grid grid-cols-2 gap-2.5 sm:max-w-md">
+            <div className="grid grid-cols-2 gap-2.5 sm:max-w-lg sm:grid-cols-3">
               <button
                 type="button"
                 onClick={() => {
+                  setOrderMode("REFILL_ORDER");
                   setOrdersSubTab("new");
                   setActiveTab("orders");
                 }}
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--iocl-orange)] px-3 py-3 text-sm font-extrabold text-white shadow-sm active:scale-[0.98] hover:bg-[var(--iocl-orange-dark)] cursor-pointer"
               >
+                <Flame className="h-4 w-4" />
+                <span>Book Cylinder</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOrderMode("CUSTOMER_PO");
+                  setOrdersSubTab("new");
+                  setActiveTab("orders");
+                }}
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[var(--iocl-navy)] px-3 py-3 text-sm font-extrabold text-white shadow-sm active:scale-[0.98] hover:bg-[var(--iocl-navy-dark)] cursor-pointer"
+              >
                 <Plus className="h-4 w-4" />
-                <span>Order / PO</span>
+                <span>New PO</span>
               </button>
               <button
                 type="button"
@@ -1022,7 +1045,7 @@ export function CustomerPortalApp() {
                   setPayAmount(kpis.outstandingBalance > 0 ? String(kpis.outstandingBalance) : "");
                   setPayModalOpen(true);
                 }}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-3 text-sm font-extrabold text-white shadow-sm active:scale-[0.98] hover:bg-emerald-700 cursor-pointer"
+                className="col-span-2 sm:col-span-1 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 py-3 text-sm font-extrabold text-white shadow-sm active:scale-[0.98] hover:bg-emerald-700 cursor-pointer"
               >
                 <CreditCard className="h-4 w-4" />
                 <span>Pay / UTR</span>
@@ -1340,34 +1363,24 @@ export function CustomerPortalApp() {
               )}
             </div>
 
-            {/* Mobile Sub-Tab Switcher: Place Order vs History */}
-            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-200/80 p-1 lg:hidden">
-              <button
-                type="button"
-                onClick={() => setOrdersSubTab("new")}
-                className={`min-h-10 rounded-lg text-xs font-extrabold transition cursor-pointer ${
-                  ordersSubTab === "new" ? "bg-white text-[var(--iocl-navy)] shadow-xs" : "text-slate-600"
-                }`}
-              >
-                + Place Order / PO
-              </button>
-              <button
-                type="button"
-                onClick={() => setOrdersSubTab("history")}
-                className={`min-h-10 rounded-lg text-xs font-extrabold transition cursor-pointer ${
-                  ordersSubTab === "history" ? "bg-white text-[var(--iocl-navy)] shadow-xs" : "text-slate-600"
-                }`}
-              >
-                History ({salesOrders.length + customerPOs.length})
-              </button>
-            </div>
-
-            <div className="grid gap-5 lg:grid-cols-12">
-              {/* Order / PO Form */}
-              <div className={`${ordersSubTab === "new" ? "block" : "hidden"} lg:block lg:col-span-5`}>
+            {/* Exclusive List vs. Data Entry View (Never side-by-side) */}
+            {ordersSubTab === "new" ? (
+              <div className="mx-auto max-w-2xl space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setOrdersSubTab("history")}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  >
+                    <span>← Back to Orders &amp; POs List</span>
+                  </button>
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--iocl-navy)]">
+                    {orderMode === "CUSTOMER_PO" ? "New Purchase Order" : "Book Refill Cylinders"}
+                  </span>
+                </div>
                 <form
                   onSubmit={handleSubmitOrder}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs space-y-4"
+                  className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-2xs space-y-4"
                 >
                   <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
                     <button
@@ -1493,6 +1506,47 @@ export function CustomerPortalApp() {
                     })}
                   </div>
 
+                  {/* Customer-Declared Site Cylinder Stock at Booking */}
+                  <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3.5 space-y-2.5">
+                    <p className="text-xs font-extrabold text-[var(--iocl-navy)]">
+                      🛢️ Cylinders Currently at Your Site (At Booking)
+                    </p>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label htmlFor="cp-filled-qty" className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Filled Cylinders You Have
+                        </label>
+                        <input
+                          id="cp-filled-qty"
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          max={999}
+                          value={reportedFilledQty}
+                          onChange={(e) => setReportedFilledQty(e.target.value)}
+                          placeholder="e.g. 4"
+                          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="cp-empty-qty" className="block text-[11px] font-bold text-slate-600 mb-1">
+                          Empty Cylinders You Have
+                        </label>
+                        <input
+                          id="cp-empty-qty"
+                          type="number"
+                          inputMode="numeric"
+                          min={0}
+                          max={999}
+                          value={reportedEmptyQty}
+                          onChange={(e) => setReportedEmptyQty(e.target.value)}
+                          placeholder="e.g. 6"
+                          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
                       <label className="block text-xs font-bold text-slate-600 mb-1">
@@ -1564,17 +1618,52 @@ export function CustomerPortalApp() {
                   </button>
                 </form>
               </div>
+            ) : (
+              /* Full-Width Exclusive Order & PO List (List First!) */
+              <div className="space-y-4">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="text-base sm:text-lg font-extrabold text-[var(--iocl-navy)]">
+                      Your Orders &amp; Purchase Orders
+                    </h2>
+                    <p className="text-xs text-slate-500">
+                      {salesOrders.length} refill order(s) • {customerPOs.length} purchase order(s)
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOrderMode("REFILL_ORDER");
+                        setOrdersSubTab("new");
+                      }}
+                      className="inline-flex min-h-11 flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-[var(--iocl-orange)] px-4 py-2.5 text-sm font-extrabold text-white shadow-xs active:scale-[0.98] hover:bg-[var(--iocl-orange-dark)] cursor-pointer"
+                    >
+                      <Flame className="h-4 w-4" />
+                      <span>+ Book Cylinder</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOrderMode("CUSTOMER_PO");
+                        setOrdersSubTab("new");
+                      }}
+                      className="inline-flex min-h-11 flex-1 sm:flex-initial items-center justify-center gap-1.5 rounded-xl bg-[var(--iocl-navy)] px-4 py-2.5 text-sm font-extrabold text-white shadow-xs active:scale-[0.98] hover:bg-[var(--iocl-navy-dark)] cursor-pointer"
+                    >
+                      <Plus className="h-4 w-4" />
+                      <span>+ New PO</span>
+                    </button>
+                  </div>
+                </div>
 
-              {/* Order & PO History Cards */}
-              <div className={`${ordersSubTab === "history" ? "block" : "hidden"} lg:block lg:col-span-7 space-y-4`}>
                 <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
-                  <h2 className="text-sm sm:text-base font-extrabold text-[var(--iocl-navy)]">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--iocl-navy)]">
                     Refill Orders ({salesOrders.length})
-                  </h2>
+                  </h3>
                   {salesOrders.length === 0 ? (
-                    <p className="text-xs sm:text-sm text-slate-500">No orders placed yet.</p>
+                    <p className="text-xs sm:text-sm text-slate-500">No orders placed yet. Tap &ldquo;+ Book Cylinder&rdquo; above to place your first refill order.</p>
                   ) : (
-                    <div className="space-y-2.5">
+                    <div className="grid gap-2.5 md:grid-cols-2">
                       {salesOrders.map((so) => (
                         <div key={so.id} className="rounded-xl border border-slate-200 p-3.5 space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
@@ -1586,6 +1675,11 @@ export function CustomerPortalApp() {
                           <p className="text-xs text-slate-700">
                             {so.items.map((i) => `${i.skuName} × ${i.qty}`).join(" • ")}
                           </p>
+                          {(so.customerReportedFilledQty !== undefined || so.customerReportedEmptyQty !== undefined) && (
+                            <p className="text-[11px] font-semibold text-sky-700">
+                              Site stock at booking: {so.customerReportedFilledQty ?? 0} Filled • {so.customerReportedEmptyQty ?? 0} Empty
+                            </p>
+                          )}
                           <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
                             <span>{so.orderDate} • {so.totalCylinders} cyl</span>
                             <span className="text-sm font-extrabold text-slate-900">{formatINR(so.totalBeforeTax)}</span>
@@ -1597,13 +1691,13 @@ export function CustomerPortalApp() {
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
-                  <h2 className="text-sm sm:text-base font-extrabold text-[var(--iocl-navy)]">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--iocl-navy)]">
                     Purchase Orders ({customerPOs.length})
-                  </h2>
+                  </h3>
                   {customerPOs.length === 0 ? (
                     <p className="text-xs sm:text-sm text-slate-500">No Purchase Orders yet.</p>
                   ) : (
-                    <div className="space-y-2.5">
+                    <div className="grid gap-2.5 md:grid-cols-2">
                       {customerPOs.map((po) => (
                         <div key={po.id} className="rounded-xl border border-slate-200 p-3.5 space-y-2">
                           <div className="flex items-center justify-between gap-2">
@@ -1620,6 +1714,11 @@ export function CustomerPortalApp() {
                               </span>
                             </div>
                           ))}
+                          {(po.customerReportedFilledQty !== undefined || po.customerReportedEmptyQty !== undefined) && (
+                            <p className="text-[11px] font-semibold text-sky-700">
+                              Site stock at booking: {po.customerReportedFilledQty ?? 0} Filled • {po.customerReportedEmptyQty ?? 0} Empty
+                            </p>
+                          )}
                           <div className="flex justify-between border-t border-slate-100 pt-2 text-xs">
                             <span className="text-slate-500">Total: <strong>{formatINR(po.totalPoValue)}</strong></span>
                             <span className="font-bold text-emerald-700">Rem: {formatINR(po.remainingValue)}</span>
@@ -1630,7 +1729,7 @@ export function CustomerPortalApp() {
                   )}
                 </div>
               </div>
-            </div>
+            )}
           </div>
         )}
 
