@@ -83,6 +83,8 @@ interface SalesOrderItem {
   qty: number;
   unitPrice: number;
   lineAmount: number;
+  customerReportedFilledQty?: number;
+  customerReportedEmptyQty?: number;
 }
 
 interface SalesOrder {
@@ -120,6 +122,8 @@ interface CustomerPO {
     deliveredQty: number;
     remainingQty: number;
     agreedUnitPrice: number;
+    customerReportedFilledQty?: number;
+    customerReportedEmptyQty?: number;
   }>;
 }
 
@@ -317,12 +321,12 @@ export function CustomerPortalApp() {
   // Orders exclusive view: "history" (List First) vs "new" (Data Entry Form)
   const [ordersSubTab, setOrdersSubTab] = useState<"new" | "history">("history");
   const [orderMode, setOrderMode] = useState<"REFILL_ORDER" | "CUSTOMER_PO">("REFILL_ORDER");
-  const [orderLines, setOrderLines] = useState<Array<{ skuId: string; qty: number }>>([]);
+  const [orderLines, setOrderLines] = useState<
+    Array<{ skuId: string; qty: number; reportedFilledQty: string; reportedEmptyQty: string }>
+  >([]);
   const [requestedDeliveryDate, setRequestedDeliveryDate] = useState("");
   const [orderPriority, setOrderPriority] = useState<"NORMAL" | "HIGH" | "URGENT">("NORMAL");
   const [customerPoNumber, setCustomerPoNumber] = useState("");
-  const [reportedFilledQty, setReportedFilledQty] = useState("");
-  const [reportedEmptyQty, setReportedEmptyQty] = useState("");
   const [orderNotes, setOrderNotes] = useState("");
   const [submittingOrder, setSubmittingOrder] = useState(false);
 
@@ -407,7 +411,9 @@ export function CustomerPortalApp() {
         setCommunications(comm.communications || []);
         if (ov.catalog.length > 0) {
           setOrderLines((prev) =>
-            prev.length > 0 ? prev : [{ skuId: ov.catalog[0].skuId, qty: 5 }],
+            prev.length > 0
+              ? prev
+              : [{ skuId: ov.catalog[0].skuId, qty: 5, reportedFilledQty: "", reportedEmptyQty: "" }],
           );
         }
       } catch (err) {
@@ -545,6 +551,21 @@ export function CustomerPortalApp() {
     }
     setSubmittingOrder(true);
     try {
+      const itemsPayload = valid.map((l) => ({
+        skuId: l.skuId,
+        qty: l.qty,
+        customerReportedFilledQty: l.reportedFilledQty !== "" ? Number(l.reportedFilledQty) : undefined,
+        customerReportedEmptyQty: l.reportedEmptyQty !== "" ? Number(l.reportedEmptyQty) : undefined,
+      }));
+      const hasAnyFilled = itemsPayload.some((i) => i.customerReportedFilledQty !== undefined);
+      const hasAnyEmpty = itemsPayload.some((i) => i.customerReportedEmptyQty !== undefined);
+      const totalFilled = hasAnyFilled
+        ? itemsPayload.reduce((s, i) => s + (i.customerReportedFilledQty ?? 0), 0)
+        : undefined;
+      const totalEmpty = hasAnyEmpty
+        ? itemsPayload.reduce((s, i) => s + (i.customerReportedEmptyQty ?? 0), 0)
+        : undefined;
+
       const res = await apiFetch<{
         mode: string;
         salesOrder?: SalesOrder;
@@ -553,12 +574,12 @@ export function CustomerPortalApp() {
         method: "POST",
         body: JSON.stringify({
           mode: orderMode,
-          items: valid,
+          items: itemsPayload,
           requestedDeliveryDate: requestedDeliveryDate || istToday(),
           priority: orderPriority,
           customerPoNumber: customerPoNumber.trim() || undefined,
-          customerReportedFilledQty: reportedFilledQty !== "" ? Number(reportedFilledQty) : undefined,
-          customerReportedEmptyQty: reportedEmptyQty !== "" ? Number(reportedEmptyQty) : undefined,
+          customerReportedFilledQty: totalFilled,
+          customerReportedEmptyQty: totalEmpty,
           notes: orderNotes.trim() || undefined,
         }),
       });
@@ -569,8 +590,9 @@ export function CustomerPortalApp() {
         `${res.mode === "CUSTOMER_PO" ? "PO" : "Order"} ${refNum || ""} placed!`,
       );
       setCustomerPoNumber("");
-      setReportedFilledQty("");
-      setReportedEmptyQty("");
+      setOrderLines((prev) =>
+        prev.map((l) => ({ ...l, reportedFilledQty: "", reportedEmptyQty: "" })),
+      );
       setOrderNotes("");
       setOrdersSubTab("history");
       await loadAllPortalData(token);
@@ -583,7 +605,7 @@ export function CustomerPortalApp() {
 
   const handleQuickBookFromHome = (skuId: string, qty: number) => {
     setOrderMode("REFILL_ORDER");
-    setOrderLines([{ skuId, qty }]);
+    setOrderLines([{ skuId, qty, reportedFilledQty: "", reportedEmptyQty: "" }]);
     setRequestedDeliveryDate(istToday());
     setOrdersSubTab("new");
     setActiveTab("orders");
@@ -597,6 +619,8 @@ export function CustomerPortalApp() {
       overview.lastOrder.items.map((it) => ({
         skuId: it.skuId,
         qty: Math.max(1, Number(it.qty || 1)),
+        reportedFilledQty: "",
+        reportedEmptyQty: "",
       })),
     );
     setRequestedDeliveryDate(istToday());
@@ -1411,9 +1435,15 @@ export function CustomerPortalApp() {
                       </span>
                       <button
                         type="button"
-                        onClick={() =>
-                          catalog[0] && setOrderLines((prev) => [...prev, { skuId: catalog[0].skuId, qty: 1 }])
-                        }
+                        onClick={() => {
+                          if (!catalog[0]) return;
+                          const used = new Set(orderLines.map((l) => l.skuId));
+                          const nextCat = catalog.find((c) => !used.has(c.skuId)) || catalog[0];
+                          setOrderLines((prev) => [
+                            ...prev,
+                            { skuId: nextCat.skuId, qty: 1, reportedFilledQty: "", reportedEmptyQty: "" },
+                          ]);
+                        }}
                         className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2.5 py-1.5 text-xs font-bold text-[var(--iocl-orange-dark)] cursor-pointer"
                       >
                         <Plus className="h-3.5 w-3.5" /> Add Item
@@ -1423,6 +1453,7 @@ export function CustomerPortalApp() {
                     {orderLines.map((line, idx) => {
                       const cat = catalog.find((c) => c.skuId === line.skuId);
                       const lineTotal = (cat?.customerUnitPrice || 0) * line.qty;
+                      const skuStock = overview?.cylinderStockBySku?.find((s) => s.skuId === line.skuId);
                       return (
                         <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
                           <div className="flex items-center gap-2">
@@ -1501,50 +1532,65 @@ export function CustomerPortalApp() {
                               <p className="text-base font-extrabold text-[var(--iocl-navy)]">{formatINR(lineTotal)}</p>
                             </div>
                           </div>
+
+                          {/* Per-Product Customer-Declared Site Cylinder Stock */}
+                          <div className="rounded-lg border border-sky-200 bg-sky-50/70 p-2.5 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-1">
+                              <p className="text-[11px] font-extrabold text-[var(--iocl-navy)]">
+                                🛢️ At Your Site — {cat?.name || "This Product"}
+                              </p>
+                              {skuStock && (
+                                <span className="rounded-full border border-sky-200 bg-white px-2 py-0.5 text-[10px] font-bold text-slate-700">
+                                  Held: {skuStock.netHeld} ({skuStock.filledDelivered}F / {skuStock.emptyReturned}E)
+                                </span>
+                              )}
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label htmlFor={`cp-filled-qty-${idx}`} className="block text-[10.5px] font-bold text-slate-600 mb-1">
+                                  Filled Cylinders You Have
+                                </label>
+                                <input
+                                  id={`cp-filled-qty-${idx}`}
+                                  type="number"
+                                  inputMode="numeric"
+                                  min={0}
+                                  max={999}
+                                  value={line.reportedFilledQty}
+                                  onChange={(e) =>
+                                    setOrderLines((prev) =>
+                                      prev.map((p, i) => (i === idx ? { ...p, reportedFilledQty: e.target.value } : p)),
+                                    )
+                                  }
+                                  placeholder="e.g. 4"
+                                  className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-bold text-slate-900"
+                                />
+                              </div>
+                              <div>
+                                <label htmlFor={`cp-empty-qty-${idx}`} className="block text-[10.5px] font-bold text-slate-600 mb-1">
+                                  Empty Cylinders You Have
+                                </label>
+                                <input
+                                  id={`cp-empty-qty-${idx}`}
+                                  type="number"
+                                  inputMode="numeric"
+                                  min={0}
+                                  max={999}
+                                  value={line.reportedEmptyQty}
+                                  onChange={(e) =>
+                                    setOrderLines((prev) =>
+                                      prev.map((p, i) => (i === idx ? { ...p, reportedEmptyQty: e.target.value } : p)),
+                                    )
+                                  }
+                                  placeholder="e.g. 6"
+                                  className="min-h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm font-bold text-slate-900"
+                                />
+                              </div>
+                            </div>
+                          </div>
                         </div>
                       );
                     })}
-                  </div>
-
-                  {/* Customer-Declared Site Cylinder Stock at Booking */}
-                  <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-3.5 space-y-2.5">
-                    <p className="text-xs font-extrabold text-[var(--iocl-navy)]">
-                      🛢️ Cylinders Currently at Your Site (At Booking)
-                    </p>
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <div>
-                        <label htmlFor="cp-filled-qty" className="block text-[11px] font-bold text-slate-600 mb-1">
-                          Filled Cylinders You Have
-                        </label>
-                        <input
-                          id="cp-filled-qty"
-                          type="number"
-                          inputMode="numeric"
-                          min={0}
-                          max={999}
-                          value={reportedFilledQty}
-                          onChange={(e) => setReportedFilledQty(e.target.value)}
-                          placeholder="e.g. 4"
-                          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="cp-empty-qty" className="block text-[11px] font-bold text-slate-600 mb-1">
-                          Empty Cylinders You Have
-                        </label>
-                        <input
-                          id="cp-empty-qty"
-                          type="number"
-                          inputMode="numeric"
-                          min={0}
-                          max={999}
-                          value={reportedEmptyQty}
-                          onChange={(e) => setReportedEmptyQty(e.target.value)}
-                          placeholder="e.g. 6"
-                          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-900"
-                        />
-                      </div>
-                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
@@ -1675,11 +1721,26 @@ export function CustomerPortalApp() {
                           <p className="text-xs text-slate-700">
                             {so.items.map((i) => `${i.skuName} × ${i.qty}`).join(" • ")}
                           </p>
-                          {(so.customerReportedFilledQty !== undefined || so.customerReportedEmptyQty !== undefined) && (
-                            <p className="text-[11px] font-semibold text-sky-700">
-                              Site stock at booking: {so.customerReportedFilledQty ?? 0} Filled • {so.customerReportedEmptyQty ?? 0} Empty
-                            </p>
-                          )}
+                          {(() => {
+                            const perSku = so.items.filter(
+                              (it) => it.customerReportedFilledQty !== undefined || it.customerReportedEmptyQty !== undefined,
+                            );
+                            if (perSku.length > 0) {
+                              return (
+                                <p className="text-[11px] font-semibold text-sky-700">
+                                  Site stock: {perSku.map((it) => `${it.skuName}: ${it.customerReportedFilledQty ?? 0}F / ${it.customerReportedEmptyQty ?? 0}E`).join(" • ")}
+                                </p>
+                              );
+                            }
+                            if (so.customerReportedFilledQty !== undefined || so.customerReportedEmptyQty !== undefined) {
+                              return (
+                                <p className="text-[11px] font-semibold text-sky-700">
+                                  Site stock at booking: {so.customerReportedFilledQty ?? 0} Filled • {so.customerReportedEmptyQty ?? 0} Empty
+                                </p>
+                              );
+                            }
+                            return null;
+                          })()}
                           <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
                             <span>{so.orderDate} • {so.totalCylinders} cyl</span>
                             <span className="text-sm font-extrabold text-slate-900">{formatINR(so.totalBeforeTax)}</span>
@@ -1714,11 +1775,26 @@ export function CustomerPortalApp() {
                               </span>
                             </div>
                           ))}
-                          {(po.customerReportedFilledQty !== undefined || po.customerReportedEmptyQty !== undefined) && (
-                            <p className="text-[11px] font-semibold text-sky-700">
-                              Site stock at booking: {po.customerReportedFilledQty ?? 0} Filled • {po.customerReportedEmptyQty ?? 0} Empty
-                            </p>
-                          )}
+                          {(() => {
+                            const perSku = po.items.filter(
+                              (it) => it.customerReportedFilledQty !== undefined || it.customerReportedEmptyQty !== undefined,
+                            );
+                            if (perSku.length > 0) {
+                              return (
+                                <p className="text-[11px] font-semibold text-sky-700">
+                                  Site stock: {perSku.map((it) => `${it.skuName}: ${it.customerReportedFilledQty ?? 0}F / ${it.customerReportedEmptyQty ?? 0}E`).join(" • ")}
+                                </p>
+                              );
+                            }
+                            if (po.customerReportedFilledQty !== undefined || po.customerReportedEmptyQty !== undefined) {
+                              return (
+                                <p className="text-[11px] font-semibold text-sky-700">
+                                  Site stock at booking: {po.customerReportedFilledQty ?? 0} Filled • {po.customerReportedEmptyQty ?? 0} Empty
+                                </p>
+                              );
+                            }
+                            return null;
+                          })()}
                           <div className="flex justify-between border-t border-slate-100 pt-2 text-xs">
                             <span className="text-slate-500">Total: <strong>{formatINR(po.totalPoValue)}</strong></span>
                             <span className="font-bold text-emerald-700">Rem: {formatINR(po.remainingValue)}</span>
