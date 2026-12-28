@@ -8,20 +8,7 @@ export const metadata: Metadata = {
     "Book Indane 19 kg, XtraTej, or 47.5 kg commercial LPG cylinder refills in 30 seconds via WhatsApp from Trivikrama Gas Agency, Kattedan, Hyderabad.",
 };
 
-async function OrderFormWithParams({
-  searchParams,
-}: {
-  searchParams: Promise<{ cylinder?: string }>;
-}) {
-  const params = await searchParams;
-  return <WhatsAppOrderForm initialCylinder={params.cylinder} />;
-}
-
-export default function WhatsAppOrderPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ cylinder?: string }>;
-}) {
+export default function WhatsAppOrderPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
       <header className="max-w-3xl space-y-3 mb-10">
@@ -44,7 +31,7 @@ export default function WhatsAppOrderPage({
           </div>
         }
       >
-        <OrderFormWithParams searchParams={searchParams} />
+        <WhatsAppOrderForm />
       </Suspense>
     </div>
   );

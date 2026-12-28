@@ -60,6 +60,17 @@ export function WhatsAppOrderForm({
 
   const [customerType, setCustomerType] = useState<string>(CUSTOMER_TYPES[0]);
   const [cylinder, setCylinder] = useState<string>(matchedCylinder);
+
+  // Read ?cylinder= on the client so static export builds cleanly
+  useEffect(() => {
+    if (initialCylinder || typeof window === "undefined") return;
+    const param = new URLSearchParams(window.location.search).get("cylinder");
+    if (!param) return;
+    const found = CYLINDER_OPTIONS.find((opt) =>
+      opt.toLowerCase().includes(param.toLowerCase())
+    );
+    if (found) setCylinder(found);
+  }, [initialCylinder]);
   const [quantity, setQuantity] = useState<string>("2");
   const [businessName, setBusinessName] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
