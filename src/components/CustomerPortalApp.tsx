@@ -326,6 +326,7 @@ export function CustomerPortalApp() {
   >([]);
   const [requestedDeliveryDate, setRequestedDeliveryDate] = useState("");
   const [orderPriority, setOrderPriority] = useState<"NORMAL" | "HIGH" | "URGENT">("NORMAL");
+  const [selectedPoId, setSelectedPoId] = useState("");
   const [customerPoNumber, setCustomerPoNumber] = useState("");
   const [orderNotes, setOrderNotes] = useState("");
   const [submittingOrder, setSubmittingOrder] = useState(false);
@@ -577,6 +578,7 @@ export function CustomerPortalApp() {
           items: itemsPayload,
           requestedDeliveryDate: requestedDeliveryDate || istToday(),
           priority: orderPriority,
+          customerPoId: orderMode === "REFILL_ORDER" && selectedPoId ? selectedPoId : undefined,
           customerPoNumber: customerPoNumber.trim() || undefined,
           customerReportedFilledQty: totalFilled,
           customerReportedEmptyQty: totalEmpty,
@@ -589,6 +591,7 @@ export function CustomerPortalApp() {
         "success",
         `${res.mode === "CUSTOMER_PO" ? "PO" : "Order"} ${refNum || ""} placed!`,
       );
+      setSelectedPoId("");
       setCustomerPoNumber("");
       setOrderLines((prev) =>
         prev.map((l) => ({ ...l, reportedFilledQty: "", reportedEmptyQty: "" })),
@@ -1619,12 +1622,51 @@ export function CustomerPortalApp() {
                     </div>
                   </div>
 
+                  {orderMode === "REFILL_ORDER" &&
+                    customerPOs.some((p) =>
+                      ["ACTIVE", "PARTIAL", "PENDING_APPROVAL"].includes(p.status),
+                    ) && (
+                      <div>
+                        <label className="block text-xs font-bold text-slate-600 mb-1">
+                          Link to Purchase Order (Optional)
+                        </label>
+                        <select
+                          value={selectedPoId}
+                          onChange={(e) => {
+                            const id = e.target.value;
+                            setSelectedPoId(id);
+                            const po = customerPOs.find((p) => p.id === id);
+                            if (po) {
+                              setCustomerPoNumber(po.poNumber);
+                            } else {
+                              setCustomerPoNumber("");
+                            }
+                          }}
+                          className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-sm"
+                        >
+                          <option value="">None / Enter manual PO #</option>
+                          {customerPOs
+                            .filter((p) =>
+                              ["ACTIVE", "PARTIAL", "PENDING_APPROVAL"].includes(p.status),
+                            )
+                            .map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.poNumber} ({p.status.replaceAll("_", " ")})
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                    )}
+
                   <div>
                     <label className="block text-xs font-bold text-slate-600 mb-1">Your PO # (Optional)</label>
                     <input
                       type="text"
                       value={customerPoNumber}
-                      onChange={(e) => setCustomerPoNumber(e.target.value)}
+                      onChange={(e) => {
+                        setCustomerPoNumber(e.target.value);
+                        if (selectedPoId) setSelectedPoId("");
+                      }}
                       placeholder="e.g. PO/2026/0142"
                       className="min-h-11 w-full rounded-lg border border-slate-300 px-3 text-sm"
                     />
